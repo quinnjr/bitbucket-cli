@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- pipeline: `list` and `view` no longer fail with "Failed to parse response
+  JSON" when a pipeline's creator comes back without `display_name` (seen on
+  schedule-triggered pipelines). `User.display_name` now defaults to empty, and
+  `view` shows the creator's UUID in that case. Because `view --build` scans
+  pages of 100 pipelines, one such pipeline broke `view` for every build.
+
 ## [1.1.0] - 2026-08-31
 
 ### Added
