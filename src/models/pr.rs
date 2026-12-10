@@ -10,6 +10,9 @@ pub struct PullRequest {
     pub title: String,
     pub description: Option<String>,
     pub state: PullRequestState,
+    /// Bitbucket reports a draft as `state: OPEN` with this flag set.
+    #[serde(default)]
+    pub draft: bool,
     pub author: User,
     pub source: PullRequestEndpoint,
     pub destination: PullRequestEndpoint,
@@ -132,6 +135,9 @@ pub struct CreatePullRequestRequest {
     pub description: Option<String>,
     pub close_source_branch: Option<bool>,
     pub reviewers: Option<Vec<UserRef>>,
+    /// Open the pull request as a draft. Omitted from the body when unset.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub draft: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -310,8 +316,65 @@ pub struct PrActivity {
 #[cfg(test)]
 mod tests {
     use super::{
-        BranchInfo, InlineComment, PullRequestBranchRef, UpdatePullRequestRequest, UserRef,
+        BranchInfo, CreatePullRequestRequest, InlineComment, PullRequest, PullRequestBranchRef,
+        UpdatePullRequestRequest, UserRef,
     };
+
+    fn pull_request_json(draft: Option<bool>) -> serde_json::Value {
+        let mut pr = serde_json::json!({
+            "id": 7,
+            "title": "Add draft support",
+            "description": null,
+            "state": "OPEN",
+            "author": {
+                "uuid": "{author-uuid}",
+                "display_name": "Author",
+                "type": "user"
+            },
+            "source": { "branch": { "name": "feature" } },
+            "destination": { "branch": { "name": "main" } },
+            "created_on": "2026-12-10T10:00:00+00:00",
+            "updated_on": "2026-12-10T10:00:00+00:00"
+        });
+        if let Some(draft) = draft {
+            pr["draft"] = serde_json::json!(draft);
+        }
+        pr
+    }
+
+    #[test]
+    fn pull_request_draft_is_read_and_defaults_to_false() {
+        let draft: PullRequest = serde_json::from_value(pull_request_json(Some(true))).unwrap();
+        assert!(draft.draft);
+
+        let missing: PullRequest = serde_json::from_value(pull_request_json(None)).unwrap();
+        assert!(!missing.draft);
+    }
+
+    fn create_request(draft: Option<bool>) -> CreatePullRequestRequest {
+        CreatePullRequestRequest {
+            title: "t".into(),
+            source: PullRequestBranchRef {
+                branch: BranchInfo {
+                    name: "feature".into(),
+                },
+            },
+            destination: None,
+            description: None,
+            close_source_branch: None,
+            reviewers: None,
+            draft,
+        }
+    }
+
+    #[test]
+    fn create_request_sends_draft_only_when_set() {
+        let draft = serde_json::to_value(create_request(Some(true))).unwrap();
+        assert_eq!(draft["draft"], serde_json::json!(true));
+
+        let unset = serde_json::to_value(create_request(None)).unwrap();
+        assert!(unset.get("draft").is_none());
+    }
 
     #[test]
     fn update_request_is_empty_when_no_field_is_set() {
