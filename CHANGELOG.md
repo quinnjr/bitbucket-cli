@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- pr: draft pull requests. Bitbucket reports a draft as `state: OPEN` with
+  `draft: true`; `pr list` and `pr view` now show it as `DRAFT`,
+  `pr list --draft` lists only drafts (a `draft = true` BBQL clause, combined
+  with `-q/--query`), and `pr create --draft` opens the pull request as a draft.
+
 ## [1.1.0] - 2026-08-31
 
 ### Added
