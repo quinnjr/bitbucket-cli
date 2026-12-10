@@ -58,6 +58,12 @@ List pull requests, filtering by state. The `--state` flag is repeatable to matc
 bitbucket pr list myworkspace/myrepo --state open --state merged
 ```
 
+List only draft pull requests. Bitbucket has no draft state: a draft is an open pull request with the draft flag, so `--draft` narrows the query (and combines with `-q/--query`). Drafts show as `DRAFT` in the state column of `pr list` and `pr view`:
+
+```bash
+bitbucket pr list myworkspace/myrepo --draft
+```
+
 Create a pull request from a feature branch, adding reviewers:
 
 ```bash
@@ -65,6 +71,12 @@ bitbucket pr create myworkspace/myrepo \
   --title "Add rate limiting to the API" \
   --source feature/rate-limit \
   --reviewers alice,bob
+```
+
+Open it as a draft instead with `--draft`:
+
+```bash
+bitbucket pr create myworkspace/myrepo --title "WIP: rate limiting" --source feature/rate-limit --draft
 ```
 
 Edit an existing pull request's title and description:

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- pr: draft pull requests. Bitbucket reports a draft as `state: OPEN` with
+  `draft: true`; `pr list` and `pr view` now show it as `DRAFT`,
+  `pr list --draft` lists only drafts (a `draft = true` BBQL clause, combined
+  with `-q/--query`), and `pr create --draft` opens the pull request as a draft.
+
 ### Fixed
 
 - pipeline: `list` and `view` no longer fail with "Failed to parse response
