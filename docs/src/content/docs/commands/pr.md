@@ -87,6 +87,12 @@ bitbucket pr edit myworkspace/myrepo 42 \
   --body "Adds per-client limits with a token bucket."
 ```
 
+With no flags, `pr edit` opens `$EDITOR` prefilled with the current description:
+
+```bash
+bitbucket pr edit myworkspace/myrepo 42
+```
+
 Merge a pull request with the squash strategy:
 
 ```bash

@@ -13,6 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `draft: true`; `pr list` and `pr view` now show it as `DRAFT`,
   `pr list --draft` lists only drafts (a `draft = true` BBQL clause, combined
   with `-q/--query`), and `pr create --draft` opens the pull request as a draft.
+- pr: `pr edit` with no flags opens `$EDITOR` prefilled with the current
+  description and updates only the description.
+
+### Fixed
+
+- pr: `pr edit` without `--title` keeps the pull request's current title instead
+  of letting Bitbucket's PUT reset it.
+- pipeline: `list` and `view` no longer fail with "Failed to parse response
+  JSON" when a pipeline's creator comes back without `display_name` (seen on
+  schedule-triggered pipelines). `User.display_name` now defaults to empty, and
+  `view` shows the creator's UUID in that case. Because `view --build` scans
+  pages of 100 pipelines, one such pipeline broke `view` for every build.
 
 ## [1.1.0] - 2026-08-31
 

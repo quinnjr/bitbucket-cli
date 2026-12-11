@@ -103,7 +103,8 @@ pub enum PrCommands {
         #[arg(short, long)]
         title: Option<String>,
 
-        /// New description
+        /// New description. With no flags at all, $EDITOR opens prefilled
+        /// with the current description.
         #[arg(short = 'b', long)]
         body: Option<String>,
 
@@ -787,7 +788,7 @@ impl PrCommands {
             } => {
                 let (workspace, repo_slug) = parse_repo(&repo)?;
 
-                let request = UpdatePullRequestRequest {
+                let mut request = UpdatePullRequestRequest {
                     title,
                     description: body,
                     reviewers: reviewers.as_deref().map(parse_reviewers),
@@ -796,13 +797,34 @@ impl PrCommands {
                     }),
                 };
 
+                let client = BitbucketClient::from_stored().await?;
+
+                // With no flags, open $EDITOR prefilled with the current
+                // description and update only the description.
                 if request.is_empty() {
-                    anyhow::bail!(
-                        "Nothing to edit: pass at least one of --title, --body, --reviewers, or --destination"
+                    let current = client.get_pull_request(&workspace, &repo_slug, id).await?;
+                    let description = current.description.clone().unwrap_or_default();
+                    match dialoguer::Editor::new().edit(&description)? {
+                        Some(edited) if edited != description => {
+                            request.description = Some(edited);
+                            request.title = Some(current.title);
+                        }
+                        _ => {
+                            println!("No changes made to pull request #{}", id);
+                            return Ok(());
+                        }
+                    }
+                } else if request.title.is_none() {
+                    // Bitbucket's PUT resets an omitted title, so pass the
+                    // current one through.
+                    request.title = Some(
+                        client
+                            .get_pull_request(&workspace, &repo_slug, id)
+                            .await?
+                            .title,
                     );
                 }
 
-                let client = BitbucketClient::from_stored().await?;
                 let pr = client
                     .update_pull_request(&workspace, &repo_slug, id, &request)
                     .await?;
