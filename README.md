@@ -1,7 +1,7 @@
 # Bitbucket CLI
 
-[![CI](https://github.com/pegasusheavy/bitbucket-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/pegasusheavy/bitbucket-cli/actions/workflows/ci.yml)
-[![Release](https://github.com/pegasusheavy/bitbucket-cli/actions/workflows/release.yml/badge.svg)](https://github.com/pegasusheavy/bitbucket-cli/releases)
+[![CI](https://github.com/quinnjr/bitbucket-cli/actions/workflows/ci.yml/badge.svg)](https://github.com/quinnjr/bitbucket-cli/actions/workflows/ci.yml)
+[![Release](https://github.com/quinnjr/bitbucket-cli/actions/workflows/release.yml/badge.svg)](https://github.com/quinnjr/bitbucket-cli/releases)
 [![Crates.io](https://img.shields.io/crates/v/bitbucket-cli.svg)](https://crates.io/crates/bitbucket-cli)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -28,7 +28,7 @@ cargo install bitbucket-cli
 
 ```bash
 # Download the .deb package from releases
-wget https://github.com/pegasusheavy/bitbucket-cli/releases/latest/download/bitbucket-cli_amd64.deb
+wget https://github.com/quinnjr/bitbucket-cli/releases/latest/download/bitbucket-cli_amd64.deb
 sudo dpkg -i bitbucket-cli_amd64.deb
 ```
 
@@ -36,7 +36,7 @@ sudo dpkg -i bitbucket-cli_amd64.deb
 
 ```bash
 # Download the .rpm package from releases
-wget https://github.com/pegasusheavy/bitbucket-cli/releases/latest/download/bitbucket-cli.x86_64.rpm
+wget https://github.com/quinnjr/bitbucket-cli/releases/latest/download/bitbucket-cli.x86_64.rpm
 sudo rpm -i bitbucket-cli.x86_64.rpm
 # or with dnf
 sudo dnf install bitbucket-cli.x86_64.rpm
@@ -45,40 +45,40 @@ sudo dnf install bitbucket-cli.x86_64.rpm
 ### Arch Linux
 
 ```bash
-# Download the package from releases
-wget https://github.com/pegasusheavy/bitbucket-cli/releases/latest/download/bitbucket-cli-vX.X.X-x86_64.pkg.tar.zst
-sudo pacman -U bitbucket-cli-vX.X.X-x86_64.pkg.tar.zst
-
-# Or build from PKGBUILD
-git clone https://github.com/pegasusheavy/bitbucket-cli.git
-cd bitbucket-cli/packaging/arch
+# Recommended: download the PKGBUILD from releases and build the package
+wget https://github.com/quinnjr/bitbucket-cli/releases/latest/download/PKGBUILD
 makepkg -si
+
+# Or download the binary tarball and extract it manually
+wget https://github.com/quinnjr/bitbucket-cli/releases/latest/download/bitbucket-cli-vX.X.X-x86_64-linux.tar.zst
+tar --zstd -xf bitbucket-cli-vX.X.X-x86_64-linux.tar.zst
+sudo mv bitbucket /usr/local/bin/
 ```
 
 ### Alpine Linux
 
 ```bash
 # Download the tarball from releases
-wget https://github.com/pegasusheavy/bitbucket-cli/releases/latest/download/bitbucket-cli-vX.X.X-alpine-x86_64.tar.gz
+wget https://github.com/quinnjr/bitbucket-cli/releases/latest/download/bitbucket-cli-vX.X.X-alpine-x86_64.tar.gz
 tar -xzf bitbucket-cli-vX.X.X-alpine-x86_64.tar.gz
 sudo mv bitbucket /usr/local/bin/
 ```
 
 ### Windows
 
-Download the MSI installer from the [Releases](https://github.com/pegasusheavy/bitbucket-cli/releases) page and run it.
+Download the MSI installer from the [Releases](https://github.com/quinnjr/bitbucket-cli/releases) page and run it.
 
 ### From Source
 
 ```bash
-git clone https://github.com/pegasusheavy/bitbucket-cli.git
+git clone https://github.com/quinnjr/bitbucket-cli.git
 cd bitbucket-cli
 cargo install --path .
 ```
 
 ### Pre-built Binaries
 
-Download pre-built binaries for your platform from the [Releases](https://github.com/pegasusheavy/bitbucket-cli/releases) page.
+Download pre-built binaries for your platform from the [Releases](https://github.com/quinnjr/bitbucket-cli/releases) page.
 
 ## 🚀 Quick Start
 
@@ -113,10 +113,10 @@ You'll need to create an OAuth consumer first:
 bitbucket auth login --api-key
 ```
 
-You'll need to create an HTTP access token:
-1. Go to [Personal settings → HTTP access tokens](https://bitbucket.org/account/settings/app-passwords/)
-2. Create a new token with required permissions
-3. Enter your username and token when prompted
+You'll need to create an API token:
+1. Go to your [Bitbucket personal settings](https://bitbucket.org/account/settings/) and open the API tokens section
+2. Create a new token with the required permissions
+3. Enter your Atlassian account email and token when prompted (or pass `--email` and `--token` for non-interactive use)
 
 **Note:** App passwords are deprecated by Atlassian. OAuth 2.0 is the preferred method.
 
@@ -143,15 +143,31 @@ bitbucket repo download upload myworkspace/myrepo screenshot.png
 bitbucket tui --workspace myworkspace
 ```
 
+### Scripting
+
+Every command accepts a global `--output` flag. The default (`table`) prints
+human-readable tables; `--output json` emits the raw data as pretty-printed
+JSON for piping into `jq` or scripts:
+
+```bash
+# IDs and titles of open pull requests
+bitbucket pr list myworkspace/myrepo --output json | jq -r '.[] | "\(.id)\t\(.title)"'
+
+# Machine-readable repository details
+bitbucket repo view myworkspace/myrepo --output json
+```
+
 ## 📖 Commands
 
 | Command | Description |
 |---------|-------------|
 | `bitbucket auth` | Manage authentication (login, logout, status) |
-| `bitbucket repo` | Manage repositories (list, view, clone, create, fork, delete, download) |
-| `bitbucket pr` | Manage pull requests (list, view, create, merge, approve, decline) |
-| `bitbucket issue` | Manage issues (list, view, create, comment, close, reopen) |
-| `bitbucket pipeline` | Manage pipelines (list, view, trigger, stop) |
+| `bitbucket repo` | Manage repositories (list, view, clone, create, update, move, fork, delete, watchers, forks, downloads), plus branch/tag/commit/file browsing, webhooks, branch restrictions, default reviewers, permissions, deploy keys, environments, deployments, and the branching model |
+| `bitbucket pr` | Manage pull requests (list, view, create, edit, merge, approve/unapprove, request-changes, decline, checkout, diff/diffstat, patch, commits, statuses, activity, pipelines), plus comments and tasks |
+| `bitbucket issue` | Manage issues (list, view, create, edit, delete, close, reopen, vote, watch), plus comments, attachments, change log, and tracker components/milestones/versions |
+| `bitbucket pipeline` | Manage pipelines (list, view, trigger, rerun, stop, config), plus repository and workspace variables, schedules, and caches |
+| `bitbucket workspace` | Manage workspaces (list, view, members, permissions) and their projects |
+| `bitbucket user` | Inspect user accounts (whoami, view, emails) |
 | `bitbucket tui` | Launch interactive terminal UI |
 
 ## 🖥️ TUI Mode
@@ -166,29 +182,28 @@ bitbucket tui
 - `q` - Quit
 - `1-5` - Switch views (Dashboard, Repos, PRs, Issues, Pipelines)
 - `j/k` or `↑/↓` - Navigate
-- `Enter` - Select/Open
+- `Enter` - Select (opens the view on Dashboard)
 - `r` - Refresh
 
 ## ⚙️ Configuration
 
-Configuration is stored in `~/.config/bitbucket/config.toml`:
+Configuration is stored in `~/.config/bitbucket-cli/config.toml`:
 
 ```toml
 [auth]
 username = "your-username"
 default_workspace = "your-workspace"
 
-[defaults]
-branch = "main"
-
 [display]
 color = true
 pager = true
 ```
 
+`[defaults] workspace` is still read as a legacy fallback for the default workspace; `[auth] default_workspace` takes precedence.
+
 ## 📚 Documentation
 
-Full documentation is available at [pegasusheavy.github.io/bitbucket-cli](https://pegasusheavy.github.io/bitbucket-cli/)
+Full documentation is available at [quinnjr.github.io/bitbucket-cli](https://quinnjr.github.io/bitbucket-cli/)
 
 ## 🤝 Contributing
 
@@ -211,8 +226,8 @@ If you find this project useful, please consider:
 - ⭐ Starring the repository
 - 🐛 Reporting bugs
 - 💡 Suggesting features
-- 💰 [Supporting on Patreon](https://www.patreon.com/c/PegasusHeavyIndustries)
+- 💰 [Supporting the project](https://quinnjr.dev)
 
 ---
 
-Made with ❤️ by [Pegasus Heavy Industries](https://github.com/pegasusheavy)
+Made with ❤️ by [quinnjr](https://quinnjr.dev)

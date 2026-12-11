@@ -1,3 +1,4 @@
+use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -13,9 +14,18 @@ pub struct User {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct UserLinks {
+    #[serde(rename = "self")]
     pub self_link: Option<Link>,
     pub html: Option<Link>,
     pub avatar: Option<Link>,
+}
+
+/// An email address associated with the authenticated user.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UserEmail {
+    pub email: Option<String>,
+    pub is_primary: Option<bool>,
+    pub is_confirmed: Option<bool>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -30,6 +40,8 @@ pub struct Workspace {
     pub name: String,
     #[serde(rename = "type")]
     pub workspace_type: String,
+    pub is_private: Option<bool>,
+    pub created_on: Option<DateTime<Utc>>,
     pub links: Option<WorkspaceLinks>,
 }
 
