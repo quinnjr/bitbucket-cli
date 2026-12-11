@@ -471,7 +471,12 @@ impl PipelineCommands {
                 println!("{}", "─".repeat(60));
 
                 if let Some(creator) = &pipeline.creator {
-                    println!("{} {}", "Triggered by:".dimmed(), creator.display_name);
+                    let who = if creator.display_name.is_empty() {
+                        creator.uuid.as_str()
+                    } else {
+                        creator.display_name.as_str()
+                    };
+                    println!("{} {}", "Triggered by:".dimmed(), who);
                 }
 
                 if let Some(trigger) = &pipeline.trigger {
