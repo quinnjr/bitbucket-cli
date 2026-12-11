@@ -15,7 +15,7 @@ Bitbucket CLI supports the following package formats:
 ## Prerequisites
 
 ### All Platforms
-- Rust toolchain (1.88+)
+- Rust toolchain (1.100+)
 - Git
 
 ### Linux
