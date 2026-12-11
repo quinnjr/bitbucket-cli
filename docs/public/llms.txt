@@ -79,6 +79,9 @@ bitbucket pipeline trigger myworkspace/myrepo --branch main --var ENV=staging --
 # Raw JSON output for scripting
 bitbucket pr list myworkspace/myrepo --output json | jq -r '.[] | "\(.id)\t\(.title)"'
 
+# Edit a pull request description (opens $EDITOR; --body/--title for non-interactive)
+bitbucket pr edit myworkspace/myrepo 42
+
 # Launch interactive TUI
 bitbucket tui --workspace myworkspace
 ```
