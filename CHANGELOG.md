@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-10
+
 ### Added
 
 - pr: draft pull requests. Bitbucket reports a draft as `state: OPEN` with
@@ -30,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- packaging: the Arch PKGBUILD, Alpine APKBUILD and Windows MSI carried version
+  1.0.1; they now track the release version.
 - pr: `pr edit` without `--title` keeps the pull request's current title instead
   of letting Bitbucket's PUT reset it.
 - pipeline: `list` and `view` no longer fail with "Failed to parse response
@@ -37,6 +41,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   schedule-triggered pipelines). `User.display_name` now defaults to empty, and
   `view` shows the creator's UUID in that case. Because `view --build` scans
   pages of 100 pipelines, one such pipeline broke `view` for every build.
+
+## [1.2.0] - 2026-10-17
+
+### Added
+
+- repo environment variable: `list`, `set` and `delete` manage variables scoped
+  to a single deployment environment, distinct from repository and workspace
+  pipeline variables, so `deployment: staging` and `deployment: production`
+  steps can see different values for the same key. `set` updates an existing
+  key or creates it, `--secured` hides the value, and secured values are masked
+  in `list` and JSON output.
 
 ## [1.1.0] - 2026-08-31
 
