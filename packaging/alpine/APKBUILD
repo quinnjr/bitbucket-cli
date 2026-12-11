@@ -7,8 +7,8 @@ pkgdesc="A powerful command-line interface for Bitbucket Cloud"
 url="https://github.com/quinnjr/bitbucket-cli"
 arch="all"
 license="MIT"
-depends="dbus-libs"
-makedepends="cargo rust dbus-dev cargo-auditable"
+depends=""
+makedepends="cargo rust cargo-auditable"
 source="$pkgname-$pkgver.tar.gz::https://github.com/quinnjr/bitbucket-cli/archive/v$pkgver.tar.gz"
 options="net" # cargo fetch
 
