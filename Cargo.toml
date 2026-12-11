@@ -1,13 +1,12 @@
 [package]
 name = "bitbucket-cli"
-version = "1.3.0"
+version = "1.4.0"
 edition = "2024"
-rust-version = "1.88"
+rust-version = "1.100"
 description = "A powerful command-line interface for Bitbucket Cloud - manage repos, PRs, issues, and pipelines from your terminal with OAuth 2.0"
 authors = ["quinnjr"]
 license = "MIT"
 repository = "https://github.com/quinnjr/bitbucket-cli"
-homepage = "https://github.com/quinnjr/bitbucket-cli"
 documentation = "https://quinnjr.github.io/bitbucket-cli/"
 readme = "README.md"
 keywords = ["bitbucket", "cli", "git", "devtools", "tui"]
