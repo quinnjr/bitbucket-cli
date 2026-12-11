@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 pub struct User {
     pub uuid: String,
     pub username: Option<String>,
+    #[serde(default)]
     pub display_name: String,
     pub account_id: Option<String>,
     #[serde(rename = "type")]
@@ -59,4 +60,18 @@ pub struct Paginated<T> {
     pub next: Option<String>,
     pub previous: Option<String>,
     pub values: Vec<T>,
+}
+
+#[cfg(test)]
+mod display_name_tests {
+    use super::*;
+
+    #[test]
+    fn user_without_display_name_deserializes() {
+        // Shape Bitbucket returns as the creator of some schedule-triggered pipelines.
+        let json = r#"{"type": "user", "uuid": "{32501c24-1367-4656-aa41-bc694ef702ad}"}"#;
+        let user: User = serde_json::from_str(json).unwrap();
+        assert_eq!(user.uuid, "{32501c24-1367-4656-aa41-bc694ef702ad}");
+        assert_eq!(user.display_name, "");
+    }
 }

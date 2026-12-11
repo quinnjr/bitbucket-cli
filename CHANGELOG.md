@@ -5,6 +5,41 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- pr: draft pull requests. Bitbucket reports a draft as `state: OPEN` with
+  `draft: true`; `pr list` and `pr view` now show it as `DRAFT`,
+  `pr list --draft` lists only drafts (a `draft = true` BBQL clause, combined
+  with `-q/--query`), and `pr create --draft` opens the pull request as a draft.
+- pr: `pr edit` with no flags opens `$EDITOR` prefilled with the current
+  description and updates only the description.
+
+### Fixed
+
+- pr: `pr edit` without `--title` keeps the pull request's current title instead
+  of letting Bitbucket's PUT reset it.
+- pipeline: `list` and `view` no longer fail with "Failed to parse response
+  JSON" when a pipeline's creator comes back without `display_name` (seen on
+  schedule-triggered pipelines). `User.display_name` now defaults to empty, and
+  `view` shows the creator's UUID in that case. Because `view --build` scans
+  pages of 100 pipelines, one such pipeline broke `view` for every build.
+
+## [1.1.0] - 2026-08-31
+
+### Added
+
+- repo webhook: `create` and `update` accept `--secret <SECRET>` to configure
+  the signing secret Bitbucket uses to generate the `X-Hub-Signature` HMAC
+  header; `update --clear-secret` removes a configured secret. Pass `--secret -`
+  to read the secret from stdin so it never appears in the process list or
+  shell history. `view` shows whether a secret is set, and `list` gains a
+  `SECRET` column. On `update`, the secret is left untouched unless `--secret`
+  or `--clear-secret` is passed, so the GET-then-PUT merge never clobbers an
+  existing secret; the read model never re-exposes a plaintext secret returned
+  by the API.
+
 ## [1.0.1] - 2026-07-27
 
 ### Changed

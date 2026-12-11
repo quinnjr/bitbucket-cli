@@ -26,7 +26,7 @@ A feature-rich CLI tool for managing Bitbucket Cloud resources directly from you
 - `bitbucket repo environment`: list, create, delete
 - `bitbucket repo deployment`: list, view
 - `bitbucket repo branching-model`: view, set (--development, --production)
-- `bitbucket pr`: list (repeatable --state, -q/--query, --sort, --page), view, create (--reviewers), edit, merge, approve, unapprove, request-changes, unrequest-changes, decline, checkout, diff, diffstat, patch, commits, statuses, activity, comment (--path/--line for inline, --parent for replies), edit-comment, delete-comment, resolve-comment, unresolve-comment, list-comments, view-comment, task (list, add, resolve, reopen, delete), pipelines
+- `bitbucket pr`: list (repeatable --state, --draft, -q/--query, --sort, --page), view, create (--reviewers, --draft), edit, merge, approve, unapprove, request-changes, unrequest-changes, decline, checkout, diff, diffstat, patch, commits, statuses, activity, comment (--path/--line for inline, --parent for replies), edit-comment, delete-comment, resolve-comment, unresolve-comment, list-comments, view-comment, task (list, add, resolve, reopen, delete), pipelines
 - `bitbucket issue`: list (--state, --kind, --priority, --assignee, --reporter, -q/--query, --sort, --page), view (--comments), create (--assignee, --component, --milestone, --version), edit, delete, close, reopen, comment, comments, edit-comment, delete-comment, changes, vote, unvote, watch, unwatch, components, milestones, versions, attachment (list, add, delete)
 - `bitbucket pipeline`: list (--status, --target-branch, --sort, --page), view (--logs, --step, --full-logs), trigger (--branch, --commit, --pipeline, --var, --secured-var, --wait), stop (--build or --uuid), rerun, config, variable (list, set, delete), workspace-variable (list, set, delete), schedule (list, create, delete), cache (list, delete)
 - `bitbucket workspace`: list (--role, -q/--query, --sort, --limit, --all), view, members, permissions (--repo), project (list, view, create, edit, delete)
@@ -78,6 +78,9 @@ bitbucket pipeline trigger myworkspace/myrepo --branch main --var ENV=staging --
 
 # Raw JSON output for scripting
 bitbucket pr list myworkspace/myrepo --output json | jq -r '.[] | "\(.id)\t\(.title)"'
+
+# Edit a pull request description (opens $EDITOR; --body/--title for non-interactive)
+bitbucket pr edit myworkspace/myrepo 42
 
 # Launch interactive TUI
 bitbucket tui --workspace myworkspace

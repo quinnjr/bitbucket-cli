@@ -1,6 +1,6 @@
 [package]
 name = "bitbucket-cli"
-version = "1.0.1"
+version = "1.2.0"
 edition = "2024"
 rust-version = "1.85"
 description = "A powerful command-line interface for Bitbucket Cloud - manage repos, PRs, issues, and pipelines from your terminal with OAuth 2.0"
@@ -57,7 +57,7 @@ tabled = "0.21"
 indicatif = "0.18"
 
 # Utilities
-base64 = "0.22"
+base64 = "0.23"
 chrono = { version = "0.4", features = ["serde"] }
 open = "5"
 dialoguer = "0.12"
