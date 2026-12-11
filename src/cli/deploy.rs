@@ -453,10 +453,7 @@ struct EnvironmentVariableRow {
 }
 
 /// Find a variable's UUID by key (secured or not) within one environment.
-fn find_environment_variable_uuid(
-    variables: &[EnvironmentVariable],
-    key: &str,
-) -> Option<String> {
+fn find_environment_variable_uuid(variables: &[EnvironmentVariable], key: &str) -> Option<String> {
     variables
         .iter()
         .find(|v| v.key.as_deref() == Some(key))
@@ -608,17 +605,11 @@ impl EnvironmentVariableCommands {
                 let variables = client
                     .list_environment_variables(&workspace, &repo_slug, &environment)
                     .await?;
-                let uuid =
-                    find_environment_variable_uuid(&variables, &key).ok_or_else(|| {
-                        anyhow::anyhow!(
-                            "No variable named '{}' on environment {}",
-                            key,
-                            environment
-                        )
-                    })?;
+                let uuid = find_environment_variable_uuid(&variables, &key).ok_or_else(|| {
+                    anyhow::anyhow!("No variable named '{}' on environment {}", key, environment)
+                })?;
 
-                if !yes
-                    && !confirm_or_abort(format!("Delete environment variable {}?", key.red()))?
+                if !yes && !confirm_or_abort(format!("Delete environment variable {}?", key.red()))?
                 {
                     return Ok(());
                 }
