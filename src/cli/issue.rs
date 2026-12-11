@@ -565,12 +565,12 @@ impl IssueCommands {
                 // In json mode, skip the browser and fall through to emit the
                 // issue JSON below.
                 if web && !super::output_json() {
-                    if let Some(links) = &issue.links {
-                        if let Some(html) = &links.html {
-                            open::that(&html.href)?;
-                            println!("Opened {} in browser", html.href.cyan());
-                            return Ok(());
-                        }
+                    if let Some(links) = &issue.links
+                        && let Some(html) = &links.html
+                    {
+                        open::that(&html.href)?;
+                        println!("Opened {} in browser", html.href.cyan());
+                        return Ok(());
                     }
                     anyhow::bail!("Could not find issue URL");
                 }
@@ -625,26 +625,25 @@ impl IssueCommands {
                     );
                 }
 
-                if let Some(votes) = issue.votes {
-                    if votes > 0 {
-                        println!("{} {}", "Votes:".dimmed(), votes);
-                    }
+                if let Some(votes) = issue.votes
+                    && votes > 0
+                {
+                    println!("{} {}", "Votes:".dimmed(), votes);
                 }
 
-                if let Some(content) = &issue.content {
-                    if let Some(raw) = &content.raw {
-                        if !raw.is_empty() {
-                            println!();
-                            println!("{}", raw);
-                        }
-                    }
+                if let Some(content) = &issue.content
+                    && let Some(raw) = &content.raw
+                    && !raw.is_empty()
+                {
+                    println!();
+                    println!("{}", raw);
                 }
 
-                if let Some(links) = &issue.links {
-                    if let Some(html) = &links.html {
-                        println!();
-                        println!("{} {}", "URL:".dimmed(), html.href.cyan());
-                    }
+                if let Some(links) = &issue.links
+                    && let Some(html) = &links.html
+                {
+                    println!();
+                    println!("{} {}", "URL:".dimmed(), html.href.cyan());
                 }
 
                 if comments {
@@ -708,10 +707,10 @@ impl IssueCommands {
 
                 println!("{} Created issue #{}", "✓".green(), issue.id);
 
-                if let Some(links) = &issue.links {
-                    if let Some(html) = &links.html {
-                        println!("{} {}", "URL:".dimmed(), html.href.cyan());
-                    }
+                if let Some(links) = &issue.links
+                    && let Some(html) = &links.html
+                {
+                    println!("{} {}", "URL:".dimmed(), html.href.cyan());
                 }
 
                 Ok(())
@@ -1259,10 +1258,10 @@ fn print_comment(comment: &IssueComment) {
             .to_string()
             .dimmed()
     );
-    if let Some(raw) = &comment.content.raw {
-        if !raw.is_empty() {
-            println!("{}", raw);
-        }
+    if let Some(raw) = &comment.content.raw
+        && !raw.is_empty()
+    {
+        println!("{}", raw);
     }
 }
 

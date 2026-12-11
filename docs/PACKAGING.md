@@ -15,11 +15,10 @@ Bitbucket CLI supports the following package formats:
 ## Prerequisites
 
 ### All Platforms
-- Rust toolchain (1.85+)
+- Rust toolchain (1.88+)
 - Git
 
 ### Linux
-- `libdbus-1-dev` (Debian/Ubuntu) or `dbus-devel` (Red Hat/Fedora)
 - `zstd` (for Arch packages)
 - `musl-tools` (for Alpine packages)
 
@@ -176,8 +175,7 @@ The workflow will:
 
 ### Debian/Ubuntu
 
-Dependencies are automatically determined by cargo-deb. The package requires:
-- `libdbus-1-3`
+Dependencies are automatically determined by cargo-deb.
 
 Install with:
 ```bash
@@ -187,9 +185,6 @@ sudo apt install ./bitbucket-cli_*.deb
 ```
 
 ### Red Hat/Fedora/CentOS
-
-The RPM package requires:
-- `dbus-libs`
 
 Install with:
 ```bash
@@ -205,7 +200,6 @@ sudo yum install bitbucket-cli-*.rpm
 The PKGBUILD can be submitted to AUR (Arch User Repository) for community distribution.
 
 Dependencies:
-- `dbus`
 - `gcc-libs`
 
 Install with:
@@ -296,12 +290,6 @@ msiexec /x bitbucket-cli.msi /qn
 ```
 
 ## Troubleshooting
-
-### cargo-deb fails
-Ensure `libdbus-1-dev` is installed:
-```bash
-sudo apt-get install libdbus-1-dev
-```
 
 ### cargo-generate-rpm fails
 Build the release binary first:

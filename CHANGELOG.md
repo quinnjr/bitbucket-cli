@@ -16,6 +16,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - pr: `pr edit` with no flags opens `$EDITOR` prefilled with the current
   description and updates only the description.
 
+### Changed
+
+- Dependencies updated: `reqwest` 0.13 (rustls), `ratatui` 0.30, `keyring` 4,
+  `dirs` 7, `tabled` 0.22, `toml` 1.2, plus lockfile updates. `keyring` 4 finds
+  credentials stored by earlier releases, so no re-login is needed. The
+  minimum supported Rust version is now 1.88.
+- Linux: the keyring talks to the Secret Service over a pure-Rust D-Bus client,
+  so builds and packages no longer need `libdbus` (`libdbus-1-dev`, `dbus-libs`
+  and `dbus` package dependencies dropped).
+- docs: Starlight 0.43, Astro 7.4, sharp 0.35; `pnpm install` no longer fails on
+  unapproved build scripts for `esbuild` and `sharp`.
+
 ### Fixed
 
 - pr: `pr edit` without `--title` keeps the pull request's current title instead

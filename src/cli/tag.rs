@@ -205,10 +205,10 @@ impl TagCommands {
                     );
                 }
 
-                if let Some(message) = &tag.message {
-                    if !message.trim().is_empty() {
-                        println!("{} {}", "Message:".dimmed(), message.trim_end());
-                    }
+                if let Some(message) = &tag.message
+                    && !message.trim().is_empty()
+                {
+                    println!("{} {}", "Message:".dimmed(), message.trim_end());
                 }
 
                 if let Some(target) = &tag.target {

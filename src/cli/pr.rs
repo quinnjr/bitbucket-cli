@@ -653,12 +653,12 @@ impl PrCommands {
                 let pr = client.get_pull_request(&workspace, &repo_slug, id).await?;
 
                 if web {
-                    if let Some(links) = &pr.links {
-                        if let Some(html) = &links.html {
-                            open::that(&html.href)?;
-                            println!("Opened {} in browser", html.href.cyan());
-                            return Ok(());
-                        }
+                    if let Some(links) = &pr.links
+                        && let Some(html) = &links.html
+                    {
+                        open::that(&html.href)?;
+                        println!("Opened {} in browser", html.href.cyan());
+                        return Ok(());
                     }
                     anyhow::bail!("Could not find PR URL");
                 }
@@ -692,10 +692,10 @@ impl PrCommands {
                     println!("{} {}", "Comments:".dimmed(), count);
                 }
 
-                if let Some(tasks) = pr.task_count {
-                    if tasks > 0 {
-                        println!("{} {}", "Tasks:".dimmed(), tasks);
-                    }
+                if let Some(tasks) = pr.task_count
+                    && tasks > 0
+                {
+                    println!("{} {}", "Tasks:".dimmed(), tasks);
                 }
 
                 // Show reviewers/approvals
@@ -715,18 +715,18 @@ impl PrCommands {
                     }
                 }
 
-                if let Some(description) = &pr.description {
-                    if !description.is_empty() {
-                        println!();
-                        println!("{}", description);
-                    }
+                if let Some(description) = &pr.description
+                    && !description.is_empty()
+                {
+                    println!();
+                    println!("{}", description);
                 }
 
-                if let Some(links) = &pr.links {
-                    if let Some(html) = &links.html {
-                        println!();
-                        println!("{} {}", "URL:".dimmed(), html.href.cyan());
-                    }
+                if let Some(links) = &pr.links
+                    && let Some(html) = &links.html
+                {
+                    println!();
+                    println!("{} {}", "URL:".dimmed(), html.href.cyan());
                 }
 
                 Ok(())
@@ -769,10 +769,10 @@ impl PrCommands {
 
                 println!("{} Created pull request #{}", "✓".green(), pr.id);
 
-                if let Some(links) = &pr.links {
-                    if let Some(html) = &links.html {
-                        println!("{} {}", "URL:".dimmed(), html.href.cyan());
-                    }
+                if let Some(links) = &pr.links
+                    && let Some(html) = &links.html
+                {
+                    println!("{} {}", "URL:".dimmed(), html.href.cyan());
                 }
 
                 Ok(())
@@ -804,7 +804,7 @@ impl PrCommands {
                 if request.is_empty() {
                     let current = client.get_pull_request(&workspace, &repo_slug, id).await?;
                     let description = current.description.clone().unwrap_or_default();
-                    match dialoguer::Editor::new().edit(&description)? {
+                    match dialoguer::Editor::default().edit(&description)? {
                         Some(edited) if edited != description => {
                             request.description = Some(edited);
                             request.title = Some(current.title);
@@ -1293,11 +1293,11 @@ impl PrCommands {
                 println!();
                 println!("{}", comment.content.raw);
 
-                if let Some(links) = &comment.links {
-                    if let Some(html) = &links.html {
-                        println!();
-                        println!("{} {}", "URL:".dimmed(), html.href.cyan());
-                    }
+                if let Some(links) = &comment.links
+                    && let Some(html) = &links.html
+                {
+                    println!();
+                    println!("{} {}", "URL:".dimmed(), html.href.cyan());
                 }
 
                 Ok(())

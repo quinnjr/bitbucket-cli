@@ -522,11 +522,11 @@ impl ProjectCommands {
                 println!("{} {}", project.key.bold(), project.name);
                 println!("{}", "─".repeat(50));
 
-                if let Some(desc) = &project.description {
-                    if !desc.is_empty() {
-                        println!("{}", desc);
-                        println!();
-                    }
+                if let Some(desc) = &project.description
+                    && !desc.is_empty()
+                {
+                    println!("{}", desc);
+                    println!();
                 }
 
                 println!(

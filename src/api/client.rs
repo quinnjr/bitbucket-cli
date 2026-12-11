@@ -310,10 +310,10 @@ impl BitbucketClient {
             }
             _ => {
                 // Try to parse error message from response
-                if let Ok(error) = serde_json::from_str::<ApiError>(&body) {
-                    if let Some(msg) = error.error.message {
-                        anyhow::bail!("API error: {}", msg);
-                    }
+                if let Ok(error) = serde_json::from_str::<ApiError>(&body)
+                    && let Some(msg) = error.error.message
+                {
+                    anyhow::bail!("API error: {}", msg);
                 }
                 anyhow::bail!("API error ({}): {}", status, body)
             }
