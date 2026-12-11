@@ -135,6 +135,9 @@ bitbucket pr list myworkspace/myrepo
 # Create a pull request
 bitbucket pr create myworkspace/myrepo --title "My PR" --source feature-branch
 
+# Edit a pull request's description ($EDITOR opens prefilled with the current text)
+bitbucket pr edit myworkspace/myrepo 42
+
 # Upload a file (e.g. a screenshot) to the repo downloads area, then
 # reference the printed URL from a PR description or comment as ![](url)
 bitbucket repo download upload myworkspace/myrepo screenshot.png
