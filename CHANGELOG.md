@@ -20,9 +20,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - pr: `pr edit` without `--title` keeps the pull request's current title instead
   of letting Bitbucket's PUT reset it.
-
-### Fixed
-
 - pipeline: `list` and `view` no longer fail with "Failed to parse response
   JSON" when a pipeline's creator comes back without `display_name` (seen on
   schedule-triggered pipelines). `User.display_name` now defaults to empty, and
