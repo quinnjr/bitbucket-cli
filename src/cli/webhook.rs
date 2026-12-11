@@ -224,11 +224,11 @@ impl WebhookCommands {
                 println!("{}", hook.uuid.as_deref().unwrap_or(&uid).bold());
                 println!("{}", "─".repeat(50));
 
-                if let Some(desc) = &hook.description {
-                    if !desc.is_empty() {
-                        println!("{}", desc);
-                        println!();
-                    }
+                if let Some(desc) = &hook.description
+                    && !desc.is_empty()
+                {
+                    println!("{}", desc);
+                    println!();
                 }
 
                 println!("{} {}", "URL:".dimmed(), hook.url.cyan());

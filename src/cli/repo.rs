@@ -430,12 +430,12 @@ impl RepoCommands {
                 let repository = client.get_repository(&workspace, &repo_slug).await?;
 
                 if web {
-                    if let Some(links) = &repository.links {
-                        if let Some(html) = &links.html {
-                            open::that(&html.href)?;
-                            println!("Opened {} in browser", html.href.cyan());
-                            return Ok(());
-                        }
+                    if let Some(links) = &repository.links
+                        && let Some(html) = &links.html
+                    {
+                        open::that(&html.href)?;
+                        println!("Opened {} in browser", html.href.cyan());
+                        return Ok(());
                     }
                     anyhow::bail!("Could not find repository URL");
                 }
@@ -447,11 +447,11 @@ impl RepoCommands {
                 println!("{}", repository.full_name.bold());
                 println!("{}", "─".repeat(50));
 
-                if let Some(desc) = &repository.description {
-                    if !desc.is_empty() {
-                        println!("{}", desc);
-                        println!();
-                    }
+                if let Some(desc) = &repository.description
+                    && !desc.is_empty()
+                {
+                    println!("{}", desc);
+                    println!();
                 }
 
                 println!(
@@ -469,10 +469,10 @@ impl RepoCommands {
                     repository.scm.as_deref().unwrap_or("unknown")
                 );
 
-                if let Some(lang) = &repository.language {
-                    if !lang.is_empty() {
-                        println!("{} {}", "Language:".dimmed(), lang);
-                    }
+                if let Some(lang) = &repository.language
+                    && !lang.is_empty()
+                {
+                    println!("{} {}", "Language:".dimmed(), lang);
                 }
 
                 if let Some(branch) = &repository.mainbranch {
@@ -584,10 +584,10 @@ impl RepoCommands {
                     repository.full_name.cyan()
                 );
 
-                if let Some(links) = &repository.links {
-                    if let Some(html) = &links.html {
-                        println!("{} {}", "URL:".dimmed(), html.href);
-                    }
+                if let Some(links) = &repository.links
+                    && let Some(html) = &links.html
+                {
+                    println!("{} {}", "URL:".dimmed(), html.href);
                 }
 
                 Ok(())
@@ -642,15 +642,15 @@ impl RepoCommands {
                     updated.full_name.cyan()
                 );
 
-                if let Some(new_slug) = &updated.slug {
-                    if new_slug != &repo_slug {
-                        println!(
-                            "{} Repository slug changed: {} → {}",
-                            "ℹ".blue(),
-                            repo_slug,
-                            new_slug.cyan()
-                        );
-                    }
+                if let Some(new_slug) = &updated.slug
+                    && new_slug != &repo_slug
+                {
+                    println!(
+                        "{} Repository slug changed: {} → {}",
+                        "ℹ".blue(),
+                        repo_slug,
+                        new_slug.cyan()
+                    );
                 }
 
                 Ok(())

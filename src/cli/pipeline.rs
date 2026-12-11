@@ -711,13 +711,13 @@ impl PipelineCommands {
                 };
 
                 let mut request = TriggerPipelineRequest::for_branch(&ref_name);
-                if let Some(selector) = &original.target.selector {
-                    if let Some(pattern) = &selector.pattern {
-                        request.target.selector = Some(TriggerPipelineSelector {
-                            selector_type: selector.selector_type.clone(),
-                            pattern: pattern.clone(),
-                        });
-                    }
+                if let Some(selector) = &original.target.selector
+                    && let Some(pattern) = &selector.pattern
+                {
+                    request.target.selector = Some(TriggerPipelineSelector {
+                        selector_type: selector.selector_type.clone(),
+                        pattern: pattern.clone(),
+                    });
                 }
 
                 let new = client
