@@ -5,6 +5,54 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [1.3.0] - 2026-12-10
+
+### Added
+
+- pr: draft pull requests. Bitbucket reports a draft as `state: OPEN` with
+  `draft: true`; `pr list` and `pr view` now show it as `DRAFT`,
+  `pr list --draft` lists only drafts (a `draft = true` BBQL clause, combined
+  with `-q/--query`), and `pr create --draft` opens the pull request as a draft.
+- pr: `pr edit` with no flags opens `$EDITOR` prefilled with the current
+  description and updates only the description.
+
+### Changed
+
+- Dependencies updated: `reqwest` 0.13 (rustls), `ratatui` 0.30, `keyring` 4,
+  `dirs` 7, `tabled` 0.22, `toml` 1.2, plus lockfile updates. `keyring` 4 finds
+  credentials stored by earlier releases, so no re-login is needed. The
+  minimum supported Rust version is now 1.88.
+- Linux: the keyring talks to the Secret Service over a pure-Rust D-Bus client,
+  so builds and packages no longer need `libdbus` (`libdbus-1-dev`, `dbus-libs`
+  and `dbus` package dependencies dropped).
+- docs: Starlight 0.43, Astro 7.4, sharp 0.35; `pnpm install` no longer fails on
+  unapproved build scripts for `esbuild` and `sharp`.
+
+### Fixed
+
+- packaging: the Arch PKGBUILD, Alpine APKBUILD and Windows MSI carried version
+  1.0.1; they now track the release version.
+- pr: `pr edit` without `--title` keeps the pull request's current title instead
+  of letting Bitbucket's PUT reset it.
+- pipeline: `list` and `view` no longer fail with "Failed to parse response
+  JSON" when a pipeline's creator comes back without `display_name` (seen on
+  schedule-triggered pipelines). `User.display_name` now defaults to empty, and
+  `view` shows the creator's UUID in that case. Because `view --build` scans
+  pages of 100 pipelines, one such pipeline broke `view` for every build.
+
+## [1.2.0] - 2026-10-17
+
+### Added
+
+- repo environment variable: `list`, `set` and `delete` manage variables scoped
+  to a single deployment environment, distinct from repository and workspace
+  pipeline variables, so `deployment: staging` and `deployment: production`
+  steps can see different values for the same key. `set` updates an existing
+  key or creates it, `--secured` hides the value, and secured values are masked
+  in `list` and JSON output.
+
 ## [1.1.0] - 2026-08-31
 
 ### Added

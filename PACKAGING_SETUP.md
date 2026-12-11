@@ -67,7 +67,6 @@ Added exclusions for packaging artifacts:
 
 ### Red Hat/Fedora/CentOS (.rpm)
 - Uses `cargo-generate-rpm`
-- Requires `dbus-libs`
 - Installs to `/usr/bin/bitbucket`
 - Includes documentation in `/usr/share/doc/bitbucket-cli/`
 
@@ -177,8 +176,8 @@ To complete the packaging setup:
 
 ### Build Tools Required
 
-- **Debian/Ubuntu**: `cargo-deb`, `libdbus-1-dev`
-- **Red Hat/Fedora**: `cargo-generate-rpm`, `dbus-devel`
+- **Debian/Ubuntu**: `cargo-deb`
+- **Red Hat/Fedora**: `cargo-generate-rpm`
 - **Arch Linux**: `zstd`
 - **Alpine Linux**: `musl-tools`
 - **Windows**: WiX Toolset 4.0+

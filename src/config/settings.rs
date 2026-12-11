@@ -32,10 +32,10 @@ pub mod xdg {
     pub fn config_dir() -> Result<PathBuf> {
         // First check for explicit XDG_CONFIG_HOME on Unix
         #[cfg(unix)]
-        if let Ok(xdg_config) = std::env::var("XDG_CONFIG_HOME") {
-            if !xdg_config.is_empty() {
-                return Ok(PathBuf::from(xdg_config).join(APP_NAME));
-            }
+        if let Ok(xdg_config) = std::env::var("XDG_CONFIG_HOME")
+            && !xdg_config.is_empty()
+        {
+            return Ok(PathBuf::from(xdg_config).join(APP_NAME));
         }
 
         dirs::config_dir()
@@ -48,10 +48,10 @@ pub mod xdg {
     /// Respects `$XDG_DATA_HOME` on Linux (falls back to `~/.local/share`)
     pub fn data_dir() -> Result<PathBuf> {
         #[cfg(unix)]
-        if let Ok(xdg_data) = std::env::var("XDG_DATA_HOME") {
-            if !xdg_data.is_empty() {
-                return Ok(PathBuf::from(xdg_data).join(APP_NAME));
-            }
+        if let Ok(xdg_data) = std::env::var("XDG_DATA_HOME")
+            && !xdg_data.is_empty()
+        {
+            return Ok(PathBuf::from(xdg_data).join(APP_NAME));
         }
 
         dirs::data_dir()
@@ -64,10 +64,10 @@ pub mod xdg {
     /// Respects `$XDG_CACHE_HOME` on Linux (falls back to `~/.cache`)
     pub fn cache_dir() -> Result<PathBuf> {
         #[cfg(unix)]
-        if let Ok(xdg_cache) = std::env::var("XDG_CACHE_HOME") {
-            if !xdg_cache.is_empty() {
-                return Ok(PathBuf::from(xdg_cache).join(APP_NAME));
-            }
+        if let Ok(xdg_cache) = std::env::var("XDG_CACHE_HOME")
+            && !xdg_cache.is_empty()
+        {
+            return Ok(PathBuf::from(xdg_cache).join(APP_NAME));
         }
 
         dirs::cache_dir()
@@ -81,10 +81,10 @@ pub mod xdg {
     /// On non-Linux platforms, falls back to data directory
     pub fn state_dir() -> Result<PathBuf> {
         #[cfg(unix)]
-        if let Ok(xdg_state) = std::env::var("XDG_STATE_HOME") {
-            if !xdg_state.is_empty() {
-                return Ok(PathBuf::from(xdg_state).join(APP_NAME));
-            }
+        if let Ok(xdg_state) = std::env::var("XDG_STATE_HOME")
+            && !xdg_state.is_empty()
+        {
+            return Ok(PathBuf::from(xdg_state).join(APP_NAME));
         }
 
         // dirs::state_dir() is available on Linux, falls back to data_dir on other platforms

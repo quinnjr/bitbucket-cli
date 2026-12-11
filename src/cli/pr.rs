@@ -23,6 +23,10 @@ pub enum PrCommands {
         #[arg(short, long, value_enum)]
         state: Vec<PrState>,
 
+        /// Only draft pull requests (drafts are open pull requests with the draft flag)
+        #[arg(long)]
+        draft: bool,
+
         /// Filter with a Bitbucket query (BBQL) expression
         #[arg(short = 'q', long)]
         query: Option<String>,
@@ -81,6 +85,10 @@ pub enum PrCommands {
         /// Comma-separated reviewer account IDs, UUIDs, or usernames
         #[arg(long)]
         reviewers: Option<String>,
+
+        /// Create the pull request as a draft
+        #[arg(long)]
+        draft: bool,
     },
 
     /// Edit an existing pull request
@@ -95,7 +103,8 @@ pub enum PrCommands {
         #[arg(short, long)]
         title: Option<String>,
 
-        /// New description
+        /// New description. With no flags at all, $EDITOR opens prefilled
+        /// with the current description.
         #[arg(short = 'b', long)]
         body: Option<String>,
 
@@ -579,6 +588,7 @@ impl PrCommands {
             PrCommands::List {
                 repo,
                 state,
+                draft,
                 query,
                 sort,
                 page,
@@ -588,6 +598,7 @@ impl PrCommands {
                 let client = BitbucketClient::from_stored().await?;
 
                 let states: Vec<PullRequestState> = state.into_iter().map(Into::into).collect();
+                let query = list_query(query.as_deref(), draft);
                 let prs = client
                     .list_pull_requests_filtered(
                         &workspace,
@@ -618,7 +629,7 @@ impl PrCommands {
                         id: pr.id,
                         title: pr.title.chars().take(50).collect(),
                         author: pr.author.display_name.clone(),
-                        state: format_state(&pr.state),
+                        state: format_pr_state(pr),
                         updated: pr.updated_on.format("%Y-%m-%d").to_string(),
                     })
                     .collect();
@@ -642,12 +653,12 @@ impl PrCommands {
                 let pr = client.get_pull_request(&workspace, &repo_slug, id).await?;
 
                 if web {
-                    if let Some(links) = &pr.links {
-                        if let Some(html) = &links.html {
-                            open::that(&html.href)?;
-                            println!("Opened {} in browser", html.href.cyan());
-                            return Ok(());
-                        }
+                    if let Some(links) = &pr.links
+                        && let Some(html) = &links.html
+                    {
+                        open::that(&html.href)?;
+                        println!("Opened {} in browser", html.href.cyan());
+                        return Ok(());
                     }
                     anyhow::bail!("Could not find PR URL");
                 }
@@ -656,7 +667,7 @@ impl PrCommands {
                     return super::print_json(&pr);
                 }
 
-                println!("{} {} #{}", format_state(&pr.state), pr.title.bold(), pr.id);
+                println!("{} {} #{}", format_pr_state(&pr), pr.title.bold(), pr.id);
                 println!("{}", "─".repeat(60));
 
                 println!(
@@ -681,10 +692,10 @@ impl PrCommands {
                     println!("{} {}", "Comments:".dimmed(), count);
                 }
 
-                if let Some(tasks) = pr.task_count {
-                    if tasks > 0 {
-                        println!("{} {}", "Tasks:".dimmed(), tasks);
-                    }
+                if let Some(tasks) = pr.task_count
+                    && tasks > 0
+                {
+                    println!("{} {}", "Tasks:".dimmed(), tasks);
                 }
 
                 // Show reviewers/approvals
@@ -704,18 +715,18 @@ impl PrCommands {
                     }
                 }
 
-                if let Some(description) = &pr.description {
-                    if !description.is_empty() {
-                        println!();
-                        println!("{}", description);
-                    }
+                if let Some(description) = &pr.description
+                    && !description.is_empty()
+                {
+                    println!();
+                    println!("{}", description);
                 }
 
-                if let Some(links) = &pr.links {
-                    if let Some(html) = &links.html {
-                        println!();
-                        println!("{} {}", "URL:".dimmed(), html.href.cyan());
-                    }
+                if let Some(links) = &pr.links
+                    && let Some(html) = &links.html
+                {
+                    println!();
+                    println!("{} {}", "URL:".dimmed(), html.href.cyan());
                 }
 
                 Ok(())
@@ -729,6 +740,7 @@ impl PrCommands {
                 body,
                 close_source_branch,
                 reviewers,
+                draft,
             } => {
                 let (workspace, repo_slug) = parse_repo(&repo)?;
                 let client = BitbucketClient::from_stored().await?;
@@ -744,6 +756,7 @@ impl PrCommands {
                     description: body,
                     close_source_branch: Some(close_source_branch),
                     reviewers: reviewers.as_deref().map(parse_reviewers),
+                    draft: draft.then_some(true),
                 };
 
                 let pr = client
@@ -756,10 +769,10 @@ impl PrCommands {
 
                 println!("{} Created pull request #{}", "✓".green(), pr.id);
 
-                if let Some(links) = &pr.links {
-                    if let Some(html) = &links.html {
-                        println!("{} {}", "URL:".dimmed(), html.href.cyan());
-                    }
+                if let Some(links) = &pr.links
+                    && let Some(html) = &links.html
+                {
+                    println!("{} {}", "URL:".dimmed(), html.href.cyan());
                 }
 
                 Ok(())
@@ -775,7 +788,7 @@ impl PrCommands {
             } => {
                 let (workspace, repo_slug) = parse_repo(&repo)?;
 
-                let request = UpdatePullRequestRequest {
+                let mut request = UpdatePullRequestRequest {
                     title,
                     description: body,
                     reviewers: reviewers.as_deref().map(parse_reviewers),
@@ -784,13 +797,34 @@ impl PrCommands {
                     }),
                 };
 
+                let client = BitbucketClient::from_stored().await?;
+
+                // With no flags, open $EDITOR prefilled with the current
+                // description and update only the description.
                 if request.is_empty() {
-                    anyhow::bail!(
-                        "Nothing to edit: pass at least one of --title, --body, --reviewers, or --destination"
+                    let current = client.get_pull_request(&workspace, &repo_slug, id).await?;
+                    let description = current.description.clone().unwrap_or_default();
+                    match dialoguer::Editor::default().edit(&description)? {
+                        Some(edited) if edited != description => {
+                            request.description = Some(edited);
+                            request.title = Some(current.title);
+                        }
+                        _ => {
+                            println!("No changes made to pull request #{}", id);
+                            return Ok(());
+                        }
+                    }
+                } else if request.title.is_none() {
+                    // Bitbucket's PUT resets an omitted title, so pass the
+                    // current one through.
+                    request.title = Some(
+                        client
+                            .get_pull_request(&workspace, &repo_slug, id)
+                            .await?
+                            .title,
                     );
                 }
 
-                let client = BitbucketClient::from_stored().await?;
                 let pr = client
                     .update_pull_request(&workspace, &repo_slug, id, &request)
                     .await?;
@@ -1259,11 +1293,11 @@ impl PrCommands {
                 println!();
                 println!("{}", comment.content.raw);
 
-                if let Some(links) = &comment.links {
-                    if let Some(html) = &links.html {
-                        println!();
-                        println!("{} {}", "URL:".dimmed(), html.href.cyan());
-                    }
+                if let Some(links) = &comment.links
+                    && let Some(html) = &links.html
+                {
+                    println!();
+                    println!("{} {}", "URL:".dimmed(), html.href.cyan());
                 }
 
                 Ok(())
@@ -1611,6 +1645,26 @@ impl TaskCommands {
     }
 }
 
+/// BBQL for `pr list`: the user's `--query`, narrowed to drafts by `--draft`.
+/// Bitbucket has no draft state; a draft is an open pull request with
+/// `draft = true`, so the flag is a query clause rather than a `state` value.
+fn list_query(query: Option<&str>, draft: bool) -> Option<String> {
+    match (query, draft) {
+        (Some(q), true) => Some(format!("({}) AND draft = true", q)),
+        (None, true) => Some("draft = true".to_string()),
+        (q, false) => q.map(str::to_string),
+    }
+}
+
+/// State column for a pull request: `DRAFT` for an open draft, else its state.
+fn format_pr_state(pr: &PullRequest) -> String {
+    if pr.draft && pr.state == PullRequestState::Open {
+        "DRAFT".cyan().to_string()
+    } else {
+        format_state(&pr.state)
+    }
+}
+
 fn format_state(state: &PullRequestState) -> String {
     match state {
         PullRequestState::Open => "OPEN".green().to_string(),
@@ -1864,8 +1918,9 @@ fn newest_comments_chronological(
 #[cfg(test)]
 mod tests {
     use super::{
-        first_line_truncated, format_activity_line, format_commit_status_state,
-        newest_comments_chronological, parse_reviewers, remote_matches_repo, reviewer_ref,
+        first_line_truncated, format_activity_line, format_commit_status_state, format_pr_state,
+        list_query, newest_comments_chronological, parse_reviewers, remote_matches_repo,
+        reviewer_ref,
     };
     use crate::models::{CommentContent, PrActivity, PullRequestComment, User};
     use chrono::{DateTime, Utc};
@@ -2049,6 +2104,43 @@ mod tests {
                 "state text {state} should be preserved",
             );
         }
+    }
+
+    #[test]
+    fn list_query_adds_the_draft_clause_only_with_draft() {
+        assert_eq!(list_query(None, false), None);
+        assert_eq!(
+            list_query(Some("author.nickname = \"x\""), false).as_deref(),
+            Some("author.nickname = \"x\"")
+        );
+        assert_eq!(list_query(None, true).as_deref(), Some("draft = true"));
+        assert_eq!(
+            list_query(Some("title ~ \"fix\""), true).as_deref(),
+            Some("(title ~ \"fix\") AND draft = true")
+        );
+    }
+
+    fn pull_request(state: &str, draft: bool) -> crate::models::PullRequest {
+        serde_json::from_value(serde_json::json!({
+            "id": 1,
+            "title": "t",
+            "description": null,
+            "state": state,
+            "draft": draft,
+            "author": { "uuid": "{u}", "display_name": "A", "type": "user" },
+            "source": { "branch": { "name": "feature" } },
+            "destination": { "branch": { "name": "main" } },
+            "created_on": "2026-12-10T10:00:00+00:00",
+            "updated_on": "2026-12-10T10:00:00+00:00"
+        }))
+        .unwrap()
+    }
+
+    #[test]
+    fn format_pr_state_shows_draft_for_open_drafts_only() {
+        assert!(format_pr_state(&pull_request("OPEN", true)).contains("DRAFT"));
+        assert!(format_pr_state(&pull_request("OPEN", false)).contains("OPEN"));
+        assert!(format_pr_state(&pull_request("MERGED", true)).contains("MERGED"));
     }
 
     #[test]

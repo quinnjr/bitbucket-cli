@@ -471,7 +471,12 @@ impl PipelineCommands {
                 println!("{}", "─".repeat(60));
 
                 if let Some(creator) = &pipeline.creator {
-                    println!("{} {}", "Triggered by:".dimmed(), creator.display_name);
+                    let who = if creator.display_name.is_empty() {
+                        creator.uuid.as_str()
+                    } else {
+                        creator.display_name.as_str()
+                    };
+                    println!("{} {}", "Triggered by:".dimmed(), who);
                 }
 
                 if let Some(trigger) = &pipeline.trigger {
@@ -706,13 +711,13 @@ impl PipelineCommands {
                 };
 
                 let mut request = TriggerPipelineRequest::for_branch(&ref_name);
-                if let Some(selector) = &original.target.selector {
-                    if let Some(pattern) = &selector.pattern {
-                        request.target.selector = Some(TriggerPipelineSelector {
-                            selector_type: selector.selector_type.clone(),
-                            pattern: pattern.clone(),
-                        });
-                    }
+                if let Some(selector) = &original.target.selector
+                    && let Some(pattern) = &selector.pattern
+                {
+                    request.target.selector = Some(TriggerPipelineSelector {
+                        selector_type: selector.selector_type.clone(),
+                        pattern: pattern.clone(),
+                    });
                 }
 
                 let new = client

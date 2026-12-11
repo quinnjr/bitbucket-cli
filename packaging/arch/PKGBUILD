@@ -1,12 +1,12 @@
 # Maintainer: quinnjr
 pkgname=bitbucket-cli
-pkgver=1.0.1
+pkgver=1.3.0
 pkgrel=1
 pkgdesc="A powerful command-line interface for Bitbucket Cloud"
 arch=('x86_64' 'aarch64')
 url="https://github.com/quinnjr/bitbucket-cli"
 license=('MIT')
-depends=('dbus' 'gcc-libs')
+depends=('gcc-libs')
 makedepends=('cargo' 'rust')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/quinnjr/bitbucket-cli/archive/v$pkgver.tar.gz")
 sha256sums=('SKIP')
