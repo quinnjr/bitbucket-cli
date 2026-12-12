@@ -5,6 +5,8 @@ on:
     tags:
       - 'v*'
 
+permissions: {}
+
 env:
   CARGO_TERM_COLOR: always
 
@@ -12,13 +14,17 @@ jobs:
   create-release:
     name: Create Release
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     outputs:
       upload_url: ${{ steps.create_release.outputs.upload_url }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Create Release
         id: create_release
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           draft: false
           prerelease: ${{ contains(github.ref, 'alpha') || contains(github.ref, 'beta') || contains(github.ref, 'rc') }}
@@ -26,6 +32,8 @@ jobs:
 
   build-release:
     name: Build Release
+    permissions:
+      contents: write
     needs: create-release
     if: always()
     runs-on: ${{ matrix.os }}
@@ -53,13 +61,13 @@ jobs:
             artifact_name: bitbucket.exe
             asset_name: bitbucket-windows-amd64.exe
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: ${{ matrix.target }}
-
-      - uses: Swatinem/rust-cache@v2
 
       - name: Install dependencies (Linux aarch64)
         if: matrix.target == 'aarch64-unknown-linux-gnu'
@@ -88,18 +96,20 @@ jobs:
 
       - name: Upload Release Asset (Unix)
         if: runner.os != 'Windows'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: ${{ matrix.asset_name }}.tar.gz
 
       - name: Upload Release Asset (Windows)
         if: runner.os == 'Windows'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: ${{ matrix.asset_name }}.zip
 
   build-packages:
     name: Build Packages
+    permissions:
+      contents: write
     needs: create-release
     if: always()
     runs-on: ${{ matrix.os }}
@@ -123,15 +133,13 @@ jobs:
             package_type: msi
             target: x86_64-pc-windows-msvc
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           targets: ${{ matrix.target }}
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          key: ${{ matrix.package_type }}
 
       # Debian package
       - name: Install cargo-deb
@@ -147,7 +155,7 @@ jobs:
 
       - name: Upload .deb package
         if: matrix.package_type == 'deb'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: bitbucket-cli_amd64.deb
 
@@ -166,7 +174,7 @@ jobs:
 
       - name: Upload .rpm package
         if: matrix.package_type == 'rpm'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: bitbucket-cli.x86_64.rpm
 
@@ -180,12 +188,12 @@ jobs:
         run: |
           cargo build --release --target ${{ matrix.target }}
           cd target/${{ matrix.target }}/release
-          tar -I 'zstd -19' -cf ../../../bitbucket-cli-${{ github.ref_name }}-x86_64-linux.tar.zst bitbucket
+          tar -I 'zstd -19' -cf ../../../bitbucket-cli-${GITHUB_REF_NAME}-x86_64-linux.tar.zst bitbucket
           cd ../../..
 
       - name: Upload Linux binary tarball and PKGBUILD
         if: matrix.package_type == 'arch'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: |
             bitbucket-cli-${{ github.ref_name }}-x86_64-linux.tar.zst
@@ -205,12 +213,12 @@ jobs:
         run: |
           cargo build --release --target ${{ matrix.target }}
           cd target/${{ matrix.target }}/release
-          tar -czvf ../../../bitbucket-cli-${{ github.ref_name }}-alpine-x86_64.tar.gz bitbucket
+          tar -czvf ../../../bitbucket-cli-${GITHUB_REF_NAME}-alpine-x86_64.tar.gz bitbucket
           cd ../../..
 
       - name: Upload Alpine package artifacts
         if: matrix.package_type == 'alpine'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: |
             bitbucket-cli-${{ github.ref_name }}-alpine-x86_64.tar.gz
@@ -237,24 +245,81 @@ jobs:
 
       - name: Upload MSI installer
         if: matrix.package_type == 'msi'
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: bitbucket-cli.msi
 
+  # Publishes to crates.io with Trusted Publishing (OIDC). No registry token
+  # is stored anywhere: the job asks GitHub for an OIDC token, and crates.io
+  # exchanges it for a publish token that lives about 30 minutes and is revoked
+  # when the job ends. crates.io accepts it only from this repo, this workflow
+  # file (release.yml) and the `crates-io` environment.
+  #
+  # The job refuses a tag that does not match Cargo.toml's version or is not
+  # on main, and skips publishing if the version is already on crates.io.
   publish-crates:
     name: Publish to crates.io
     needs: build-release
     if: success()
     runs-on: ubuntu-latest
+    environment: crates-io
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v7
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Publish
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history, so the tag can be checked against main.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      # No build cache here on purpose: a restored target/ from another run
+      # must not be able to influence what gets published.
+
+      - name: Check the tag against Cargo.toml and main
+        id: version
         env:
-          CRATES_IO_TOKEN: ${{ secrets.CRATES_IO_TOKEN }}
+          TAG: ${{ github.ref_name }}
         run: |
-          if [ -z "$CRATES_IO_TOKEN" ]; then
-            echo "Skipping crates.io publish: CRATES_IO_TOKEN secret is not configured"
-            exit 0
+          set -euo pipefail
+          name=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].name')
+          version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')
+          if [ "$name" != "bitbucket-cli" ]; then
+            echo "::error::Cargo.toml names $name, expected bitbucket-cli"
+            exit 1
           fi
-          cargo publish --token "$CRATES_IO_TOKEN"
+          if [ "${TAG#v}" != "$version" ]; then
+            echo "::error::Tag $TAG does not match Cargo.toml version $version"
+            exit 1
+          fi
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $TAG is not on main"
+            exit 1
+          fi
+          # A re-run after a successful publish must not fail on "already exists".
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            -A 'bitbucket-cli-release-workflow (+https://github.com/quinnjr/bitbucket-cli)' \
+            "https://crates.io/api/v1/crates/$name/$version")
+          if [ "$status" = "200" ]; then
+            echo "::notice::$name $version is already on crates.io; nothing to publish"
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          elif [ "$status" = "404" ]; then
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::crates.io answered HTTP $status for $name $version"
+            exit 1
+          fi
+
+      - name: Authenticate with crates.io
+        if: steps.version.outputs.published == 'false'
+        id: auth
+        uses: rust-lang/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1.0.6
+
+      - name: Publish
+        if: steps.version.outputs.published == 'false'
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --locked
