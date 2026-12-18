@@ -87,6 +87,13 @@ bitbucket pr edit myworkspace/myrepo 42 \
   --body "Adds per-client limits with a token bucket."
 ```
 
+Mark an existing pull request as a draft with `--draft`, or ready for review with `--ready`. Only the draft flag changes:
+
+```bash
+bitbucket pr edit myworkspace/myrepo 42 --draft
+bitbucket pr edit myworkspace/myrepo 42 --ready
+```
+
 With no flags, `pr edit` opens `$EDITOR` prefilled with the current description:
 
 ```bash
