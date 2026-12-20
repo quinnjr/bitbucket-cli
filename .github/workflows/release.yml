@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - name: Create Release
         id: create_release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           draft: false
           prerelease: ${{ contains(github.ref, 'alpha') || contains(github.ref, 'beta') || contains(github.ref, 'rc') }}
@@ -96,13 +96,13 @@ jobs:
 
       - name: Upload Release Asset (Unix)
         if: runner.os != 'Windows'
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: ${{ matrix.asset_name }}.tar.gz
 
       - name: Upload Release Asset (Windows)
         if: runner.os == 'Windows'
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: ${{ matrix.asset_name }}.zip
 
@@ -155,7 +155,7 @@ jobs:
 
       - name: Upload .deb package
         if: matrix.package_type == 'deb'
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: bitbucket-cli_amd64.deb
 
@@ -174,7 +174,7 @@ jobs:
 
       - name: Upload .rpm package
         if: matrix.package_type == 'rpm'
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: bitbucket-cli.x86_64.rpm
 
@@ -193,7 +193,7 @@ jobs:
 
       - name: Upload Linux binary tarball and PKGBUILD
         if: matrix.package_type == 'arch'
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |
             bitbucket-cli-${{ github.ref_name }}-x86_64-linux.tar.zst
@@ -218,7 +218,7 @@ jobs:
 
       - name: Upload Alpine package artifacts
         if: matrix.package_type == 'alpine'
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: |
             bitbucket-cli-${{ github.ref_name }}-alpine-x86_64.tar.gz
@@ -245,7 +245,7 @@ jobs:
 
       - name: Upload MSI installer
         if: matrix.package_type == 'msi'
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: bitbucket-cli.msi
 
