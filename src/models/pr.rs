@@ -171,6 +171,9 @@ pub struct UpdatePullRequestRequest {
     pub reviewers: Option<Vec<UserRef>>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub destination: Option<PullRequestBranchRef>,
+    /// Set or clear the draft flag. Omitted from the body when unset.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub draft: Option<bool>,
 }
 
 impl UpdatePullRequestRequest {
@@ -180,6 +183,7 @@ impl UpdatePullRequestRequest {
             && self.description.is_none()
             && self.reviewers.is_none()
             && self.destination.is_none()
+            && self.draft.is_none()
     }
 }
 
@@ -411,6 +415,34 @@ mod tests {
         assert!(!with_description.is_empty());
         assert!(!with_reviewers.is_empty());
         assert!(!with_destination.is_empty());
+
+        let with_draft = UpdatePullRequestRequest {
+            draft: Some(false),
+            ..Default::default()
+        };
+        assert!(!with_draft.is_empty());
+    }
+
+    #[test]
+    fn update_request_serializes_the_draft_flag_only_when_set() {
+        let ready = UpdatePullRequestRequest {
+            draft: Some(false),
+            ..Default::default()
+        };
+        assert_eq!(
+            serde_json::to_value(&ready).unwrap(),
+            serde_json::json!({ "draft": false })
+        );
+        let untouched = UpdatePullRequestRequest {
+            title: Some("t".into()),
+            ..Default::default()
+        };
+        assert!(
+            serde_json::to_value(&untouched)
+                .unwrap()
+                .get("draft")
+                .is_none()
+        );
     }
 
     #[test]
