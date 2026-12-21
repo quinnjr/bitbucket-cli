@@ -169,7 +169,7 @@ The workflow will:
 1. Build binaries for all platforms
 2. Create distribution packages
 3. Upload everything to GitHub Releases
-4. Publish to crates.io
+4. Publish to crates.io with Trusted Publishing (OIDC), so no registry token is stored in the repo or CI secrets. The publish job runs in the `crates-io` environment and refuses a tag that doesn't match `Cargo.toml`'s version or isn't on `main`.
 
 ## Distribution-Specific Notes
 

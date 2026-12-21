@@ -141,7 +141,7 @@ git push origin v0.3.0
 GitHub Actions will automatically:
 1. Build all package types
 2. Upload to GitHub Releases
-3. Publish to crates.io
+3. Publish to crates.io with Trusted Publishing (OIDC; no stored registry token, tag must match `Cargo.toml` and be on `main`)
 
 ## Files Modified
 
