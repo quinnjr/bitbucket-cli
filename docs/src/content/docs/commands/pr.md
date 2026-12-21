@@ -87,7 +87,7 @@ bitbucket pr edit myworkspace/myrepo 42 \
   --body "Adds per-client limits with a token bucket."
 ```
 
-Mark an existing pull request as a draft with `--draft`, or ready for review with `--ready`. Only the draft flag changes:
+Mark an existing pull request as a draft with `--draft`, or ready for review with `--ready`. Only the draft flag changes. Bitbucket notifies the reviewers when a draft is marked ready, not while it stays a draft:
 
 ```bash
 bitbucket pr edit myworkspace/myrepo 42 --draft
