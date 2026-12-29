@@ -115,6 +115,14 @@ pub enum PrCommands {
         /// New destination branch
         #[arg(short, long)]
         destination: Option<String>,
+
+        /// Mark the pull request as a draft
+        #[arg(long, conflicts_with = "ready")]
+        draft: bool,
+
+        /// Mark a draft pull request as ready for review
+        #[arg(long)]
+        ready: bool,
     },
 
     /// Merge a pull request
@@ -785,6 +793,8 @@ impl PrCommands {
                 body,
                 reviewers,
                 destination,
+                draft,
+                ready,
             } => {
                 let (workspace, repo_slug) = parse_repo(&repo)?;
 
@@ -795,7 +805,12 @@ impl PrCommands {
                     destination: destination.map(|d| PullRequestBranchRef {
                         branch: BranchInfo { name: d },
                     }),
+                    draft: draft_flag(draft, ready),
                 };
+                let other_edits = request.title.is_some()
+                    || request.description.is_some()
+                    || request.reviewers.is_some()
+                    || request.destination.is_some();
 
                 let client = BitbucketClient::from_stored().await?;
 
@@ -833,7 +848,12 @@ impl PrCommands {
                     return super::print_json(&pr);
                 }
 
-                println!("{} Updated pull request #{}", "✓".green(), pr.id);
+                let draft_now = request.draft.map(|_| pr.draft);
+                println!(
+                    "{} {}",
+                    "✓".green(),
+                    edit_summary(pr.id, other_edits, draft_now)
+                );
 
                 Ok(())
             }
@@ -1645,6 +1665,30 @@ impl TaskCommands {
     }
 }
 
+/// Draft flag for `pr edit`: `--draft` sets it, `--ready` clears it, and
+/// neither leaves it unchanged. clap rejects the two together.
+fn draft_flag(draft: bool, ready: bool) -> Option<bool> {
+    match (draft, ready) {
+        (true, _) => Some(true),
+        (false, true) => Some(false),
+        (false, false) => None,
+    }
+}
+
+/// Success line for `pr edit`. `draft` is the flag Bitbucket returned when
+/// `--draft` or `--ready` was given, so the line reports the resulting state.
+fn edit_summary(id: u64, other_edits: bool, draft: Option<bool>) -> String {
+    match (other_edits, draft) {
+        (_, None) => format!("Updated pull request #{id}"),
+        (false, Some(true)) => format!("Marked pull request #{id} as draft"),
+        (false, Some(false)) => format!("Marked pull request #{id} ready for review"),
+        (true, Some(true)) => format!("Updated pull request #{id} and marked it as draft"),
+        (true, Some(false)) => {
+            format!("Updated pull request #{id} and marked it ready for review")
+        }
+    }
+}
+
 /// BBQL for `pr list`: the user's `--query`, narrowed to drafts by `--draft`.
 /// Bitbucket has no draft state; a draft is an open pull request with
 /// `draft = true`, so the flag is a query clause rather than a `state` value.
@@ -1918,9 +1962,9 @@ fn newest_comments_chronological(
 #[cfg(test)]
 mod tests {
     use super::{
-        first_line_truncated, format_activity_line, format_commit_status_state, format_pr_state,
-        list_query, newest_comments_chronological, parse_reviewers, remote_matches_repo,
-        reviewer_ref,
+        draft_flag, edit_summary, first_line_truncated, format_activity_line,
+        format_commit_status_state, format_pr_state, list_query, newest_comments_chronological,
+        parse_reviewers, remote_matches_repo, reviewer_ref,
     };
     use crate::models::{CommentContent, PrActivity, PullRequestComment, User};
     use chrono::{DateTime, Utc};
@@ -2104,6 +2148,48 @@ mod tests {
                 "state text {state} should be preserved",
             );
         }
+    }
+
+    #[test]
+    fn draft_flag_sets_clears_or_leaves_the_flag() {
+        assert_eq!(draft_flag(true, false), Some(true));
+        assert_eq!(draft_flag(false, true), Some(false));
+        assert_eq!(draft_flag(false, false), None);
+    }
+
+    #[test]
+    fn edit_summary_names_the_draft_change() {
+        assert_eq!(edit_summary(42, true, None), "Updated pull request #42");
+        assert_eq!(edit_summary(42, false, None), "Updated pull request #42");
+        assert_eq!(
+            edit_summary(42, false, Some(true)),
+            "Marked pull request #42 as draft"
+        );
+        assert_eq!(
+            edit_summary(42, false, Some(false)),
+            "Marked pull request #42 ready for review"
+        );
+        assert_eq!(
+            edit_summary(42, true, Some(true)),
+            "Updated pull request #42 and marked it as draft"
+        );
+        assert_eq!(
+            edit_summary(42, true, Some(false)),
+            "Updated pull request #42 and marked it ready for review"
+        );
+    }
+
+    #[test]
+    fn pr_edit_rejects_draft_and_ready_together() {
+        use clap::Parser;
+        let parse = |extra: &[&str]| {
+            let mut args = vec!["bitbucket", "pr", "edit", "ws/repo", "42"];
+            args.extend_from_slice(extra);
+            crate::cli::Cli::try_parse_from(args)
+        };
+        assert!(parse(&["--draft"]).is_ok());
+        assert!(parse(&["--ready"]).is_ok());
+        assert!(parse(&["--draft", "--ready"]).is_err());
     }
 
     #[test]
