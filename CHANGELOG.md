@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-29
+
+### Added
+
+- pr: `pr edit --draft` marks an existing pull request as a draft and
+  `pr edit --ready` marks it ready for review. Only the draft flag changes.
+
 ## [1.4.1] - 2026-12-21
 
 ### Changed
